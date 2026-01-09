@@ -68,7 +68,8 @@ const RESPONSE_SCHEMA = {
 };
 
 export async function fetchResearchData(query: string): Promise<ResearchRow[]> {
-  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || "" });
+  // تهيئة العميل داخل الدالة لضمان استخدام أحدث مفتاح بيئة
+  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
   try {
     const response = await ai.models.generateContent({
       model: "gemini-3-pro-preview",
@@ -80,7 +81,9 @@ export async function fetchResearchData(query: string): Promise<ResearchRow[]> {
         temperature: 0.1, 
       }
     });
-    return JSON.parse(response.text || "[]") as ResearchRow[];
+    const text = response.text;
+    if (!text) return [];
+    return JSON.parse(text) as ResearchRow[];
   } catch (error) {
     console.error("Fetch Error:", error);
     throw error;

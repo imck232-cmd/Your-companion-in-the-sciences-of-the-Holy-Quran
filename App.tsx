@@ -1,10 +1,9 @@
 
 import React, { useState, useMemo } from 'react';
 import { fetchResearchData } from './geminiService';
-import { ResearchRow, Status, SOURCES_WHITELIST } from './types';
+import { ResearchRow, Status } from './types';
 import StatusBadge from './components/StatusBadge';
 
-// الهيكلية الكاملة والشاملة لعلوم القرآن كما وردت في الطلب
 const MASTER_STRUCTURE = [
   {
     main: "علوم تنزيله",
@@ -137,11 +136,11 @@ const App: React.FC = () => {
     message += `🎯 *الموضوع:* ${query}\n`;
     message += `──────────────────\n\n`;
 
-    const dataToShare = viewMode === 'concise' ? results : extendedResults.map(r => r.data).filter(d => d !== null);
+    const dataToShare = viewMode === 'concise' 
+      ? results 
+      : extendedResults.map(r => r.data).filter((d): d is ResearchRow => d !== null);
 
-    // Limit entries for WhatsApp constraints
     dataToShare.slice(0, 15).forEach((row) => {
-      if (!row) return;
       const emoji = scienceEmojis[row.main_science] || "🔸";
       const statusIcon = statusIcons[row.status] || "🔹";
       
@@ -160,7 +159,6 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#fafafa] text-slate-900 leading-relaxed overflow-x-hidden">
-      {/* Header */}
       <header className="bg-white border-b sticky top-0 z-30 no-print shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -177,6 +175,7 @@ const App: React.FC = () => {
                 <a 
                   href="https://wa.me/967780804012" 
                   target="_blank" 
+                  rel="noopener noreferrer"
                   className="text-[10px] text-emerald-700 flex items-center gap-1 hover:underline font-bold mt-1"
                 >
                   <i className="fa-brands fa-whatsapp text-xs"></i> للتواصل عبر الواتس: 967780804012
@@ -207,7 +206,6 @@ const App: React.FC = () => {
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar */}
         <aside className={`fixed inset-y-0 right-0 z-40 w-72 bg-white border-l transform transition-transform lg:relative lg:translate-x-0 no-print ${sidebarOpen ? 'translate-x-0 shadow-2xl' : 'translate-x-full'}`}>
           <div className="p-6 h-full flex flex-col">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-5">تصفية العلوم الخمسة</h3>
@@ -222,7 +220,7 @@ const App: React.FC = () => {
               <p className="text-[10px] text-slate-500 leading-relaxed italic mb-3">تعبئة كامل الحقول الفنية والموضوعية بناءً على التقسيمات المعتمدة في علوم القرآن.</p>
               <div className="pt-3 border-t border-slate-200">
                 <p className="text-[10px] text-slate-600 font-bold mb-1">المعد: إبراهيم دخان</p>
-                <a href="https://wa.me/967780804012" target="_blank" className="text-[10px] text-emerald-700 flex items-center gap-1 font-bold">
+                <a href="https://wa.me/967780804012" target="_blank" rel="noopener noreferrer" className="text-[10px] text-emerald-700 flex items-center gap-1 font-bold">
                    <i className="fa-brands fa-whatsapp"></i> تواصل مباشر
                 </a>
               </div>
@@ -230,7 +228,6 @@ const App: React.FC = () => {
           </div>
         </aside>
 
-        {/* Main Content */}
         <main className="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
           <div className="max-w-6xl mx-auto space-y-8">
             <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 no-print">
@@ -254,7 +251,6 @@ const App: React.FC = () => {
 
             {!loading && results.length > 0 && (
               <div className="space-y-6">
-                {/* أزرار اختيار وضع العرض */}
                 <div className="flex gap-4 no-print border-b pb-4">
                    <button 
                     onClick={() => setViewMode('concise')}
@@ -274,7 +270,7 @@ const App: React.FC = () => {
                   <h1 className="text-4xl font-black mb-2">برنامج رفيقك في علوم القرآن - استمارة بحث</h1>
                   <h2 className="text-2xl font-bold text-emerald-900">الموضوع: {query}</h2>
                   <div className="mt-4">
-                    <p className="text-md font-bold">إعداد المستشار الإداري والتربوي إبراهيم دخان</p>
+                    <p className="text-md font-bold text-black">إعداد المستشار الإداري والتربوي إبراهيم دخان</p>
                     <p className="text-sm mt-1 opacity-60">تاريخ الإصدار: {new Date().toLocaleDateString('ar-EG')}</p>
                   </div>
                 </div>
@@ -285,7 +281,7 @@ const App: React.FC = () => {
                       <tr>
                         <th className="px-4 py-4 text-right font-black text-slate-900 w-32 border-l border-slate-200">العلم الرئيسي</th>
                         <th className="px-4 py-4 text-right font-black text-slate-900 w-48 border-l border-slate-200">الفرع (القسم)</th>
-                        <th className="px-6 py-4 text-right font-black text-slate-900">التفاصيل والتقسيمات الفرعية (الحالة - القيمة - التوثيق)</th>
+                        <th className="px-6 py-4 text-right font-black text-slate-900">التفاصيل والتقسيمات الفرعية</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y-2 divide-slate-100">
@@ -300,7 +296,7 @@ const App: React.FC = () => {
                             <td className="px-6 py-6 align-top">
                               <div className="space-y-4">
                                 <p className="text-lg text-slate-900 quran-font leading-relaxed">{row.value}</p>
-                                <div className="flex items-center gap-2"><span className="text-[10px] font-bold text-slate-400 uppercase">الحالة:</span><StatusBadge status={row.status as any} /></div>
+                                <div className="flex items-center gap-2"><span className="text-[10px] font-bold text-slate-400 uppercase">الحالة:</span><StatusBadge status={row.status} /></div>
                                 {row.citations.length > 0 && (
                                   <div className="mt-4 pt-4 border-t border-dashed border-slate-200">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -329,7 +325,7 @@ const App: React.FC = () => {
                               {row.data ? (
                                 <div className="space-y-4">
                                   <p className="text-lg text-slate-900 quran-font leading-relaxed">{row.data.value}</p>
-                                  <div className="flex items-center gap-2"><span className="text-[10px] font-bold text-slate-400 uppercase">الحالة:</span><StatusBadge status={row.data.status as any} /></div>
+                                  <div className="flex items-center gap-2"><span className="text-[10px] font-bold text-slate-400 uppercase">الحالة:</span><StatusBadge status={row.data.status} /></div>
                                   {row.data.citations.length > 0 && (
                                     <div className="mt-4 pt-4 border-t border-dashed border-slate-200">
                                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
