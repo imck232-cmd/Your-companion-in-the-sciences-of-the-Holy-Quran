@@ -68,8 +68,13 @@ const RESPONSE_SCHEMA = {
 };
 
 export async function fetchResearchData(query: string): Promise<ResearchRow[]> {
-  // تهيئة العميل داخل الدالة لضمان استخدام أحدث مفتاح بيئة
-  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+  const apiKey = process.env.API_KEY;
+  if (!apiKey) {
+    throw new Error("API_KEY is missing. Please check your environment variables.");
+  }
+
+  const ai = new GoogleGenAI({ apiKey });
+  
   try {
     const response = await ai.models.generateContent({
       model: "gemini-3-pro-preview",
@@ -81,11 +86,17 @@ export async function fetchResearchData(query: string): Promise<ResearchRow[]> {
         temperature: 0.1, 
       }
     });
+
     const text = response.text;
     if (!text) return [];
-    return JSON.parse(text) as ResearchRow[];
+    
+    // محاولة تنظيف النص في حال وجود شوائب قبل الـ JSON
+    const jsonMatch = text.match(/\[[\s\S]*\]/);
+    const cleanText = jsonMatch ? jsonMatch[0] : text;
+    
+    return JSON.parse(cleanText) as ResearchRow[];
   } catch (error) {
-    console.error("Fetch Error:", error);
+    console.error("Gemini Service Error:", error);
     throw error;
   }
 }
